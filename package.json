@@ -3,13 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node tools/build.mjs"
+    "build": "node tools/build.mjs",
+    "test": "node --test --experimental-test-coverage --test-coverage-include=\"modules/**\" --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 \"tests/*.test.mjs\""
   },
   "engines": {
     "node": ">=22"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
-    "fflate": "^0.8.4"
+    "fflate": "^0.8.4",
+    "handlebars": "^4.7.10",
+    "happy-dom": "^21.0.4"
   }
 }
