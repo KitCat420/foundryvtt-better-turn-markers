@@ -5,6 +5,8 @@
 [![Forge installs](https://img.shields.io/badge/dynamic/json?label=Forge%20Installs&query=package.installs&suffix=%25&url=https%3A%2F%2Fforge-vtt.com%2Fapi%2Fbazaar%2Fpackage%2Fbetter-turn-markers&colorB=4aa94a)](https://forge-vtt.com/bazaar#package=better-turn-markers)
 [![Foundry Hub endorsements](https://img.shields.io/endpoint?logoColor=white&url=https%3A%2F%2Fwww.foundryvtt-hub.com%2Fwp-json%2Fhubapi%2Fv1%2Fpackage%2Fbetter-turn-markers%2Fshield%2Fendorsements)](https://www.foundryvtt-hub.com/package/better-turn-markers/)
 [![Downloads](https://img.shields.io/github/downloads/KitCat420/foundryvtt-better-turn-markers/module.zip?label=Downloads&displayAssetName=false)](https://github.com/KitCat420/foundryvtt-better-turn-markers/releases)
+[![Tests](https://img.shields.io/github/actions/workflow/status/KitCat420/foundryvtt-better-turn-markers/test.yml?branch=main&label=Tests)](https://github.com/KitCat420/foundryvtt-better-turn-markers/actions/workflows/test.yml)
+[![Test coverage](https://img.shields.io/badge/dynamic/regex?label=Test%20Coverage&search=coverage-lines%3D%28%5Cd%2B%29&replace=%241%25&color=brightgreen&url=https%3A%2F%2Fraw.githubusercontent.com%2FKitCat420%2Ffoundryvtt-better-turn-markers%2Fmain%2Fpackage.json)](#development)
 [![License](https://img.shields.io/github/license/KitCat420/foundryvtt-better-turn-markers?label=License)](LICENSE)
 
 Better Turn Markers adds options for the turn marker of Foundry VTT: its opacity, size, position, elevation, spin
@@ -13,13 +15,14 @@ direction and animation speed.
 ## Installation
 
 On Foundry's setup screen, open the Add-on Modules tab, click Install Module and search for "Better Turn Markers".
-You need Foundry VTT 13 and the [libWrapper](https://foundryvtt.com/packages/lib-wrapper) module.
+You need Foundry VTT 13 or 14 and the [libWrapper](https://foundryvtt.com/packages/lib-wrapper) module.
 
 ## Where to find the options
 
 The options for all tokens are in the Combat Tracker settings, below Foundry's own turn marker options.
 
-To change them for a single token, open its configuration and set its turn marker to Custom.
+To change them for a single token, open its configuration and set its turn marker to Custom. The same works in the
+prototype token of an actor, for all tokens created from it later.
 
 ## Options
 
@@ -99,8 +102,11 @@ The speed of the animation, such as a spin or pulse, from 0.1 to 10 times the no
 
 Run `npm install` once. `npm run build` creates the release package in `dist`, with the scripts bundled and minified.
 
-To release a version, publish a GitHub release with a tag such as `v1.2.3`. A workflow then builds the package with that
-version number, attaches `module.json` and `module.zip` to the release and adds the version to foundryvtt.com.
+`npm test` runs the tests, which don't need Foundry. It fails if any code in `modules` isn't covered by a test. Pushes to
+`main` and pull requests are tested as well.
+
+To release a version, publish a GitHub release with a tag such as `v1.2.3`. A workflow then runs the tests, builds the package with
+that version number, attaches `module.json` and `module.zip` to the release and adds the version to foundryvtt.com.
 Pre-releases aren't added there. Running the workflow by hand checks all of this for the version in `module.json` without
 publishing anything.
 
