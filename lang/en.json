@@ -39,11 +39,11 @@
     },
     "offsetX": {
       "label": "Offset (X-Axis)",
-      "desc": "Offset the token by this many grid spaces in the horizontal axis."
+      "desc": "Offset the turn marker by this many grid spaces horizontally."
     },
     "offsetY": {
       "label": "Offset (Y-Axis)",
-      "desc": "Offset the token by this many grid spaces in the vertical axis."
+      "desc": "Offset the turn marker by this many grid spaces vertically."
     }
   }
 }

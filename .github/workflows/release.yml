@@ -28,6 +28,7 @@ jobs:
       - if: github.event_name == 'workflow_dispatch'
         run: echo "RELEASE_TAG=v$(jq -r .version module.json)" >> "$GITHUB_ENV"
       - run: npm ci
+      - run: npm test
       - run: npm run build
       - if: github.event_name == 'release'
         run: gh release upload "$RELEASE_TAG" dist/module.json dist/module.zip --clobber
