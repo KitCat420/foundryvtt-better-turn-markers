@@ -1,5 +1,5 @@
 import {MODULE_ID} from "../_id.mjs";
-import {CHOICES, DEFAULTS, DISPOSITIONS} from "./config.mjs";
+import {CHOICES, DEFAULTS, DISPOSITIONS, NEXT_TURN_DEFAULTS} from "./config.mjs";
 
 function updateTurnMarkers() {
     if (!game.combat) return;
@@ -40,6 +40,12 @@ export function registerSettings() {
         onChange: updateTurnMarkers
     });
     registerWorldSetting("turnMarkerConfig", createFields(DEFAULTS));
+    registerWorldSetting("nextTurnConfig", {
+        ...createFields(NEXT_TURN_DEFAULTS),
+        enabled: new fields.BooleanField({initial: NEXT_TURN_DEFAULTS.enabled}),
+        src: file(),
+        animation: new fields.StringField(optional)
+    });
     registerWorldSetting("dispositionConfig", Object.fromEntries(DISPOSITIONS.map((disposition) => [
         disposition,
         new fields.SchemaField({src: file(), tint: color(), scale: new fields.NumberField({...optional, ...scale})})

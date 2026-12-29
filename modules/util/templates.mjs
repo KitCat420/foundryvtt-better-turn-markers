@@ -38,16 +38,21 @@ export async function extendTurnMarkerSettings(appId, element, config, prefix, d
 /**
  * Add the fields for options which only exist for the whole world after the ones for all turn markers.
  */
-export async function extendWorldSettings(appId, element, dispositions, prefix, disabled) {
+export async function extendWorldSettings(appId, element, {nextTurn, dispositions, animations}, prefixes, disabled) {
     const content = await render(TEMPLATES.world, {
         id: appId,
-        prefix,
+        prefixes,
+        nextTurn,
+        nextTurnOptions: await render(TEMPLATES.options, {
+            id: `${appId}-nextTurn`, prefix: prefixes.nextTurn, config: nextTurn, disabled
+        }),
+        animations,
         dispositions: Object.entries(dispositions).map(([key, config]) => ({
             key, config, label: `TOKEN.DISPOSITION.${key.toUpperCase()}`
         })),
         disabled
     });
-    if (!getFields(element.parentElement, prefix).length) element.insertAdjacentHTML("afterend", content);
+    if (!getFields(element.parentElement, prefixes.nextTurn).length) element.insertAdjacentHTML("afterend", content);
 }
 
 /**

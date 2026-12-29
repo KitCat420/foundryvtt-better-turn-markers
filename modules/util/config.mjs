@@ -13,6 +13,14 @@ export const DEFAULTS = {
     pulseStrength: 1
 };
 
+export const NEXT_TURN_DEFAULTS = {
+    ...DEFAULTS,
+    enabled: false,
+    src: null,
+    animation: null,
+    opacity: 0.5
+};
+
 export const CHOICES = {
     zIndex: ["above", "below"],
     position: [
@@ -36,13 +44,14 @@ export const DISPOSITIONS = ["friendly", "neutral", "hostile", "secret"];
  */
 const OPTIONAL = {
     tint: (value) => /^#[0-9a-f]{6}$/i.test(value),
-    src: (value) => typeof value === "string"
+    src: (value) => typeof value === "string",
+    animation: (value) => typeof value === "string"
 };
 
-function isValid(key, value) {
+function isValid(key, value, fallback) {
     if (key in CHOICES) return CHOICES[key].includes(value);
     if (key in OPTIONAL) return value === null || OPTIONAL[key](value);
-    return Number.isFinite(value);
+    return typeof fallback === "boolean" ? typeof value === "boolean" : Number.isFinite(value);
 }
 
 /**
@@ -53,7 +62,7 @@ function complete(options, fallback) {
         // Up to version 1.0.1, options could be saved as a list with the same option several times
         let value = Array.isArray(options?.[key]) ? options[key][0] : options?.[key];
         if (value === "") value = null;
-        return [key, isValid(key, value) ? value : fallback[key]];
+        return [key, isValid(key, value, fallback[key]) ? value : fallback[key]];
     }));
 }
 
@@ -63,6 +72,13 @@ function complete(options, fallback) {
  */
 export function getWorldConfig() {
     return complete(game.settings.get(MODULE_ID, "turnMarkerConfig"), DEFAULTS);
+}
+
+/**
+ * Get the options for the marker of the combatant whose turn is next.
+ */
+export function getNextTurnConfig() {
+    return complete(game.settings.get(MODULE_ID, "nextTurnConfig"), NEXT_TURN_DEFAULTS);
 }
 
 /**

@@ -1,9 +1,9 @@
 import {MODULE_ID} from "../../_id.mjs";
-import {getDispositionConfig, getWorldConfig} from "../../util/config.mjs";
+import {getDispositionConfig, getNextTurnConfig, getWorldConfig} from "../../util/config.mjs";
 import {extendTurnMarkerSettings, extendWorldSettings, toggleTurnMarkerSettings} from "../../util/templates.mjs";
 
 const ENABLED_FIELD = "core.combatTrackerConfig.turnMarker.enabled";
-const SETTINGS = ["turnMarkerConfig", "dispositionConfig"];
+const SETTINGS = ["turnMarkerConfig", "nextTurnConfig", "dispositionConfig"];
 
 export function _onChangeForm(formConfig, event) {
     if (event.target.name === ENABLED_FIELD) toggleTurnMarkerSettings(this.form, MODULE_ID, !event.target.checked);
@@ -39,7 +39,11 @@ export async function onRender(application, element) {
     await extendTurnMarkerSettings(
         application.id, fieldset, getWorldConfig(), `${MODULE_ID}.turnMarkerConfig`, disabled
     );
-    await extendWorldSettings(
-        application.id, fieldset, getDispositionConfig(), `${MODULE_ID}.dispositionConfig`, disabled
-    );
+    await extendWorldSettings(application.id, fieldset, {
+        nextTurn: getNextTurnConfig(),
+        dispositions: getDispositionConfig(),
+        animations: Object.fromEntries(
+            CONFIG.Combat.settings.turnMarkerAnimations.map(({value, label}) => [value, label])
+        )
+    }, {nextTurn: `${MODULE_ID}.nextTurnConfig`, dispositions: `${MODULE_ID}.dispositionConfig`}, disabled);
 }
