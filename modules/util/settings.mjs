@@ -1,5 +1,4 @@
 import {MODULE_ID} from "../_id.mjs";
-import {patchTurnMarkerConfig} from "./config.mjs";
 
 const fields = foundry.data.fields;
 export function registerSettings() {
@@ -66,7 +65,6 @@ export function registerSettings() {
             })
         }),
         onChange: () => {
-            patchTurnMarkerConfig();
             if (game.combat) {
                 game.combat.reset();
                 game.combat._updateTurnMarkers();

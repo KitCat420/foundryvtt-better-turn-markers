@@ -1,11 +1,8 @@
-import {patchTurnMarkerConfig} from "../../../util/config.mjs";
+import {getWorldConfig} from "../../../util/config.mjs";
 import {MODULE_ID} from "../../../_id.mjs";
 
 function getConfig(obj) {
-    // TODO: Fix band-aid
-    patchTurnMarkerConfig();
-
-    const defaultSettings = CONFIG.Combat.settings.turnMarker;
+    const defaultSettings = {...CONFIG.Combat.settings.turnMarker, ...getWorldConfig()};
     const tokenSettings = obj.token.document.turnMarker;
     const additionalTokenSettings = obj.token.document.getFlag(MODULE_ID, "turnMarkerData") || {};
 
