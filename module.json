@@ -1,7 +1,7 @@
 {
   "id": "better-turn-markers",
   "title": "Better Turn Markers",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "compatibility": {
     "minimum": "13",
     "verified": "14"
