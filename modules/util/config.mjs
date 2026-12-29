@@ -109,3 +109,13 @@ export function getEffectiveConfig(token) {
     const changes = Object.entries(getDispositionConfig()[disposition] ?? {}).filter(([, value]) => value !== null);
     return {...getWorldConfig(), ...Object.fromEntries(changes)};
 }
+
+/**
+ * Get the options each user can set for themselves.
+ */
+export function getClientConfig() {
+    return {
+        animate: game.settings.get(MODULE_ID, "clientAnimation"),
+        opacity: game.settings.get(MODULE_ID, "clientOpacity")
+    };
+}

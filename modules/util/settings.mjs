@@ -50,4 +50,19 @@ export function registerSettings() {
         disposition,
         new fields.SchemaField({src: file(), tint: color(), scale: new fields.NumberField({...optional, ...scale})})
     ])));
+
+    game.settings.register(MODULE_ID, "clientAnimation", {
+        name: "BetterTurnMarkers.settings.clientAnimation.label",
+        hint: "BetterTurnMarkers.settings.clientAnimation.desc",
+        scope: "client",
+        config: true,
+        type: new fields.BooleanField({initial: true})
+    });
+    game.settings.register(MODULE_ID, "clientOpacity", {
+        name: "BetterTurnMarkers.settings.clientOpacity.label",
+        hint: "BetterTurnMarkers.settings.clientOpacity.desc",
+        scope: "client",
+        config: true,
+        type: new fields.NumberField({required: true, nullable: false, min: 0.1, max: 1, step: 0.05, initial: 1})
+    });
 }

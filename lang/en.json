@@ -70,6 +70,16 @@
       "srcDesc": "Leave empty to use the image of the turn marker.",
       "animation": "Animation",
       "noAnimation": "None"
+    },
+    "settings": {
+      "clientAnimation": {
+        "label": "Animate turn markers",
+        "desc": "Turn this off to stop turn markers from spinning and pulsing. Only affects you. Videos keep playing."
+      },
+      "clientOpacity": {
+        "label": "Turn marker opacity",
+        "desc": "Make all turn markers more transparent. Only affects you."
+      }
     }
   }
 }

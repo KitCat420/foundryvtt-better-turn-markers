@@ -1,3 +1,5 @@
+import {getClientConfig} from "../../../util/config.mjs";
+
 // "Infinity" for front, "-Infinity" for behind
 const Z_INDEX = {above: Infinity, below: -Infinity};
 
@@ -31,7 +33,7 @@ export async function loadMarkerTexture(src) {
  * Apply the options which don't depend on the image.
  */
 export function applyAppearance(marker, config) {
-    marker.alpha = config.opacity;
+    marker.alpha = config.opacity * getClientConfig().opacity;
     marker.zIndex = Z_INDEX[config.zIndex];
 }
 
@@ -78,6 +80,12 @@ export function animateMarker(marker, token, config) {
 
     // SIZE; the radius is half the size of the token
     mesh.width = mesh.height = externalRadius * 2 * config.scale;
+
+    if (!getClientConfig().animate) {
+        marker.rotation = 0;
+        marker.scale.set(1);
+        return;
+    }
 
     // SPIN DIRECTION
     const {spin, pulse} = marker.animation;
