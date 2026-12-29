@@ -33,9 +33,5 @@
       "name": "日本語",
       "path": "./lang/ja.json"
     }
-  ],
-  "bugs": "https://github.com/KitCat420/foundryvtt-better-turn-markers/issues",
-  "url": "#{URL}#",
-  "manifest": "#{MANIFEST}#",
-  "download": "#{DOWNLOAD}#"
+  ]
 }

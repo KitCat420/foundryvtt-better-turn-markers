@@ -1,14 +1,31 @@
-# FoundryVTT Better Turn Markers
+# Better Turn Markers
 
-This module aims to enhance turn marker capabilities in Foundry VTT. It provides an extended list of configuration
-options that allow users to take more control over how turn markers are rendered — from scaling over opacity to
-displacing them.
+[![Latest version](https://img.shields.io/github/v/release/KitCat420/foundryvtt-better-turn-markers?label=Version)](https://github.com/KitCat420/foundryvtt-better-turn-markers/releases/latest)
+[![Supported Foundry versions](https://img.shields.io/endpoint?url=https://foundryshields.com/version?url=https://github.com/KitCat420/foundryvtt-better-turn-markers/releases/latest/download/module.json)](https://foundryvtt.com/packages/better-turn-markers)
+[![Forge installs](https://img.shields.io/badge/dynamic/json?label=Forge%20Installs&query=package.installs&suffix=%25&url=https%3A%2F%2Fforge-vtt.com%2Fapi%2Fbazaar%2Fpackage%2Fbetter-turn-markers&colorB=4aa94a)](https://forge-vtt.com/bazaar#package=better-turn-markers)
+[![Foundry Hub endorsements](https://img.shields.io/endpoint?logoColor=white&url=https%3A%2F%2Fwww.foundryvtt-hub.com%2Fwp-json%2Fhubapi%2Fv1%2Fpackage%2Fbetter-turn-markers%2Fshield%2Fendorsements)](https://www.foundryvtt-hub.com/package/better-turn-markers/)
+[![Downloads](https://img.shields.io/github/downloads/KitCat420/foundryvtt-better-turn-markers/module.zip?label=Downloads&displayAssetName=false)](https://github.com/KitCat420/foundryvtt-better-turn-markers/releases)
+[![License](https://img.shields.io/github/license/KitCat420/foundryvtt-better-turn-markers?label=License)](LICENSE)
 
-## List of new turn marker configuration options
+Better Turn Markers adds options for the turn marker of Foundry VTT: its opacity, size, position, elevation, spin
+direction and animation speed.
+
+## Installation
+
+On Foundry's setup screen, open the Add-on Modules tab, click Install Module and search for "Better Turn Markers".
+You need Foundry VTT 13 and the [libWrapper](https://foundryvtt.com/packages/lib-wrapper) module.
+
+## Where to find the options
+
+The options for all tokens are in the Combat Tracker settings, below Foundry's own turn marker options.
+
+To change them for a single token, open its configuration and set its turn marker to Custom.
+
+## Options
 
 ### Opacity
 
-Define how translucent your turn marker is from a scale of 0 to 1 (0-100%).
+How opaque the turn marker is, from 0.01 to 1 (1-100%).
 
 | 100% | 50% |
 | ---- | ----- |
@@ -16,7 +33,7 @@ Define how translucent your turn marker is from a scale of 0 to 1 (0-100%).
 
 ### Scale
 
-Scale the turn marker from 0.05 to 5 (5-500%) of the token size.
+The size of the turn marker, from 0.05 to 5 (5-500%) of the token size.
 
 | 185% | 300% |
 | ---- | ----- |
@@ -24,8 +41,7 @@ Scale the turn marker from 0.05 to 5 (5-500%) of the token size.
 
 ### Anchor
 
-Define the center point of the turn marker. If set to spin, this is also the point that the
-animation will spin around.
+The point of the token the turn marker is centered on. If the marker spins, it spins around this point.
 
 |  | Left                                                                                            | Center                                                                                     | Right                                                                                            |
 | --- |-------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------|
@@ -35,7 +51,7 @@ animation will spin around.
 
 ### Offset (X-Axis)
 
-Offset the center point horizontally in grid spaces for fine-tuned positioning.
+Moves the turn marker horizontally, by up to 2 grid spaces. Negative numbers move it to the left.
 
 | 0 | 0.5 | -0.75 |
 | ---- | ----- | ---- |
@@ -43,7 +59,7 @@ Offset the center point horizontally in grid spaces for fine-tuned positioning.
 
 ### Offset (Y-Axis)
 
-Offset the center point vertically in grid spaces for fine-tuned positioning.
+Moves the turn marker vertically, by up to 2 grid spaces. Negative numbers move it up.
 
 | 0 | 0.5 | -0.75 |
 | ---- | ----- | ---- |
@@ -51,31 +67,42 @@ Offset the center point vertically in grid spaces for fine-tuned positioning.
 
 ### Elevation
 
-Define, whether the turn marker is rendered above or below the token.
+Whether the turn marker is shown above or below the token.
 
 | Below | Above |
 | ---- | ----- |
 | ![below](https://github.com/user-attachments/assets/e8166b07-7c2b-401e-a145-a42a16484776) | ![above](https://github.com/user-attachments/assets/3ef39d08-5bc6-41e1-b9c4-4e1158e089db) |
 
-### Spin Direction
+### Spin direction
 
-If the turn marker animation is including a spin, this setting defines which direction the animation
-spins in (either `left` or `right`).
+The direction the turn marker spins in, if its animation includes a spin.
 
 | Left | Right |
 | ---- | ----- |
 | ![left](https://github.com/user-attachments/assets/2b547103-d92e-48b8-a193-0138cc5a5fa1) | ![right](https://github.com/user-attachments/assets/09605e2d-4cdf-45cf-8be4-acdef25063cf) |
 
-### Animation Speed
+### Animation speed
 
-Define the speed of the animation (rotation, pulse, etc.)
+The speed of the animation, such as a spin or pulse, from 0.1 to 10 times the normal speed.
 
 | x0.5 | x1 | x5 | x10 |
 | ---- | -- | -- | --- |
 | ![x0.5](https://github.com/user-attachments/assets/6af1c1c0-5b5d-47bb-9c6d-6e5b7dc0a235) | ![x1](https://github.com/user-attachments/assets/1bead850-2bb1-4854-9ad1-7fad573c970c) | ![x5](https://github.com/user-attachments/assets/a3a869e5-4897-4733-933e-40c127e84b67) | ![x10](https://github.com/user-attachments/assets/8e4edc88-c88a-4a24-937b-8c50c2ffc2bc) |
 
-# Credits
+## Credits
 
 - The screenshots included in this readme present the following graphics. They are for illustrative purpose only, and not included in this package:
   - [Cowled](https://game-icons.net/1x1/lorc/cowled.html) by [Lorc](https://lorcblog.blogspot.com/) under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)
   - The [Foundry VTT Logo](https://foundryvtt.com/)
+
+## Development
+
+Run `npm install` once. `npm run build` creates the release package in `dist`, with the scripts bundled and minified.
+
+To release a version, publish a GitHub release with a tag such as `v1.2.3`. A workflow then builds the package with that
+version number, attaches `module.json` and `module.zip` to the release and adds the version to foundryvtt.com.
+Pre-releases aren't added there. Running the workflow by hand checks all of this for the version in `module.json` without
+publishing anything.
+
+The workflow needs the "Package Release Token" from the package's edit page on foundryvtt.com, stored as the repository
+secret `FOUNDRY_RELEASE_TOKEN`.
