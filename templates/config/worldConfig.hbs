@@ -1,0 +1,50 @@
+<fieldset>
+    <legend>{{localize "BetterTurnMarkers.dispositions.label"}}</legend>
+    <p class="hint">{{localize "BetterTurnMarkers.dispositions.desc"}}</p>
+    {{#each dispositions}}
+    <div class="form-group stacked">
+        <label for="{{@root.id}}-{{key}}-src">{{localize label}}</label>
+        <div class="form-fields">
+            <file-picker id="{{@root.id}}-{{key}}-src" name="{{@root.prefixes.dispositions}}.{{key}}.src"
+                         type="imagevideo" value="{{config.src}}" {{disabled @root.disabled}}></file-picker>
+        </div>
+        <div class="form-fields">
+            <label for="{{@root.id}}-{{key}}-tint">{{localize "BetterTurnMarkers.tint.label"}}</label>
+            <color-picker id="{{@root.id}}-{{key}}-tint" name="{{@root.prefixes.dispositions}}.{{key}}.tint"
+                          value="{{config.tint}}" {{disabled @root.disabled}}></color-picker>
+            <label for="{{@root.id}}-{{key}}-scale">{{localize "BetterTurnMarkers.scale.label"}}</label>
+            <input type="number" id="{{@root.id}}-{{key}}-scale" name="{{@root.prefixes.dispositions}}.{{key}}.scale"
+                   min="0.05" max="5" step="0.05" value="{{config.scale}}" {{disabled @root.disabled}}>
+        </div>
+    </div>
+    {{/each}}
+</fieldset>
+
+<fieldset>
+    <legend>{{localize "BetterTurnMarkers.nextTurn.label"}}</legend>
+    <div class="form-group">
+        <label for="{{id}}-next-enabled">{{localize "BetterTurnMarkers.nextTurn.enabled"}}</label>
+        <div class="form-fields">
+            <input type="checkbox" id="{{id}}-next-enabled" name="{{prefixes.nextTurn}}.enabled"
+                   {{checked nextTurn.enabled}} {{disabled disabled}}>
+        </div>
+        <p class="hint">{{localize "BetterTurnMarkers.nextTurn.desc"}}</p>
+    </div>
+    <div class="form-group">
+        <label for="{{id}}-next-src">{{localize "BetterTurnMarkers.nextTurn.src"}}</label>
+        <div class="form-fields">
+            <file-picker id="{{id}}-next-src" name="{{prefixes.nextTurn}}.src" type="imagevideo"
+                         value="{{nextTurn.src}}" {{disabled disabled}}></file-picker>
+        </div>
+        <p class="hint">{{localize "BetterTurnMarkers.nextTurn.srcDesc"}}</p>
+    </div>
+    <div class="form-group">
+        <label for="{{id}}-next-animation">{{localize "BetterTurnMarkers.nextTurn.animation"}}</label>
+        <div class="form-fields">
+            <select id="{{id}}-next-animation" name="{{prefixes.nextTurn}}.animation" {{disabled disabled}}>
+                {{selectOptions animations selected=nextTurn.animation blank=(localize "BetterTurnMarkers.nextTurn.noAnimation")}}
+            </select>
+        </div>
+    </div>
+    {{{nextTurnOptions}}}
+</fieldset>

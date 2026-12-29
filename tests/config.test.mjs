@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import {beforeEach, test} from "node:test";
-import {createToken, reset, setWorldConfig} from "./support/foundry.mjs";
+import {createToken, reset, setSetting, setWorldConfig} from "./support/foundry.mjs";
 
-const {DEFAULTS, getEffectiveConfig, getTokenConfig, getWorldConfig} = await import("../modules/util/config.mjs");
+const {
+    DEFAULTS, NEXT_TURN_DEFAULTS, getClientConfig, getDispositionConfig, getEffectiveConfig, getNextTurnConfig,
+    getTokenConfig, getWorldConfig
+} = await import("../modules/util/config.mjs");
 
 beforeEach(reset);
 
@@ -18,7 +21,7 @@ test("the options of the world replace the defaults", () => {
 });
 
 test("invalid options are ignored", () => {
-    setWorldConfig({opacity: null, scale: "large", zIndex: "", position: "middle", animationSpeed: NaN});
+    setWorldConfig({opacity: null, zIndex: "", position: "middle", animationSpeed: NaN, tint: "red", scale: true});
     assert.deepEqual(getWorldConfig(), DEFAULTS);
 });
 
@@ -44,4 +47,48 @@ test("only tokens with custom turn markers use their own options", () => {
     assert.equal(getEffectiveConfig(createToken({mode: 0, options})).scale, 1.5);
     assert.equal(getEffectiveConfig(createToken({mode: 1, options})).scale, 1.5);
     assert.equal(getEffectiveConfig(createToken({mode: 2, options})).scale, 4);
+});
+
+test("a token can go without the tint of the world", () => {
+    setWorldConfig({tint: "#ff0000"});
+    assert.equal(getTokenConfig(createToken()).tint, "#ff0000");
+    assert.equal(getTokenConfig(createToken({options: {tint: "#00FF00"}})).tint, "#00FF00");
+    for (const tint of ["", null]) assert.equal(getTokenConfig(createToken({options: {tint}})).tint, null);
+});
+
+test("dispositions replace the options of the world they have set", () => {
+    setWorldConfig({scale: 3, tint: "#ff0000"});
+    setSetting("dispositionConfig", {hostile: {src: "hostile.webp", tint: null, scale: null}, neutral: {scale: 1}});
+    const get = (disposition, mode) => {
+        const {src, tint, scale} = getEffectiveConfig(createToken({disposition, mode}));
+        return [src, tint, scale];
+    };
+    assert.deepEqual(get(-1), ["hostile.webp", "#ff0000", 3]);
+    assert.deepEqual(get(0), [undefined, "#ff0000", 1]);
+    assert.deepEqual(get(1), [undefined, "#ff0000", 3]);
+    assert.deepEqual(get(-2), [undefined, "#ff0000", 3]);
+    assert.deepEqual(get(5), [undefined, "#ff0000", 3]);
+    assert.deepEqual(get(-1, 2), [undefined, "#ff0000", 3]);
+});
+
+test("a world without options for dispositions has none", () => {
+    setSetting("dispositionConfig", undefined);
+    const none = {src: null, tint: null, scale: null};
+    assert.deepEqual(getDispositionConfig(), {friendly: none, neutral: none, hostile: none, secret: none});
+});
+
+test("the marker for the next turn has its own options", () => {
+    setWorldConfig({scale: 3});
+    assert.deepEqual(getNextTurnConfig(), NEXT_TURN_DEFAULTS);
+    const options = {enabled: true, src: "next.webp", animation: "spin", scale: 2};
+    setSetting("nextTurnConfig", options);
+    assert.deepEqual(getNextTurnConfig(), {...NEXT_TURN_DEFAULTS, ...options});
+    setSetting("nextTurnConfig", {enabled: 1, src: "", animation: 5});
+    assert.deepEqual(getNextTurnConfig(), NEXT_TURN_DEFAULTS);
+});
+
+test("users have their own options", () => {
+    setSetting("clientAnimation", false);
+    setSetting("clientOpacity", 0.4);
+    assert.deepEqual(getClientConfig(), {animate: false, opacity: 0.4});
 });

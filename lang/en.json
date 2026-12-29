@@ -44,6 +44,42 @@
     "offsetY": {
       "label": "Offset (Y-Axis)",
       "desc": "Offset the turn marker by this many grid spaces vertically."
+    },
+    "tint": {
+      "label": "Tint",
+      "desc": "Color the turn marker. Replaces the disposition color. Leave empty to keep the colors of the image."
+    },
+    "pulseStrength": {
+      "label": "Pulse strength",
+      "desc": "Define how much a pulsing turn marker grows and shrinks. 0 stops the pulse."
+    },
+    "groups": {
+      "appearance": "Appearance",
+      "position": "Position",
+      "animation": "Animation"
+    },
+    "dispositions": {
+      "label": "Turn markers by disposition",
+      "desc": "Replace the image, tint or scale for tokens of a disposition. Leave empty what should be the same for all. Tokens with a custom turn marker keep their own options."
+    },
+    "nextTurn": {
+      "label": "Next turn marker",
+      "enabled": "Mark who is next",
+      "desc": "Show a second marker on the token whose turn is next. Players see nothing if a hidden combatant is next.",
+      "src": "Image",
+      "srcDesc": "Leave empty to use the image of the turn marker.",
+      "animation": "Animation",
+      "noAnimation": "None"
+    },
+    "settings": {
+      "clientAnimation": {
+        "label": "Animate turn markers",
+        "desc": "Turn this off to stop turn markers from spinning and pulsing. Only affects you. Videos keep playing."
+      },
+      "clientOpacity": {
+        "label": "Turn marker opacity",
+        "desc": "Make all turn markers more transparent. Only affects you."
+      }
     }
   }
 }

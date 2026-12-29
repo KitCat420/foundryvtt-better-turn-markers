@@ -3,12 +3,22 @@ import {MODULE_ID} from "../_id.mjs";
 export const DEFAULTS = {
     opacity: 1,
     scale: 1.5,
+    tint: null,
     zIndex: "below",
     position: "center",
     offsetX: 0,
     offsetY: 0,
     rotationDirection: "left",
-    animationSpeed: 1
+    animationSpeed: 1,
+    pulseStrength: 1
+};
+
+export const NEXT_TURN_DEFAULTS = {
+    ...DEFAULTS,
+    enabled: false,
+    src: null,
+    animation: null,
+    opacity: 0.5
 };
 
 export const CHOICES = {
@@ -27,15 +37,32 @@ export const CHOICES = {
     rotationDirection: ["left", "right"]
 };
 
+export const DISPOSITIONS = ["friendly", "neutral", "hostile", "secret"];
+
+/**
+ * Options which can be left empty.
+ */
+const OPTIONAL = {
+    tint: (value) => /^#[0-9a-f]{6}$/i.test(value),
+    src: (value) => typeof value === "string",
+    animation: (value) => typeof value === "string"
+};
+
+function isValid(key, value, fallback) {
+    if (key in CHOICES) return CHOICES[key].includes(value);
+    if (key in OPTIONAL) return value === null || OPTIONAL[key](value);
+    return typeof fallback === "boolean" ? typeof value === "boolean" : Number.isFinite(value);
+}
+
 /**
  * Complete turn marker options, using the fallback for options which are missing or invalid.
  */
 function complete(options, fallback) {
-    return Object.fromEntries(Object.keys(DEFAULTS).map((key) => {
+    return Object.fromEntries(Object.keys(fallback).map((key) => {
         // Up to version 1.0.1, options could be saved as a list with the same option several times
-        const value = Array.isArray(options?.[key]) ? options[key][0] : options?.[key];
-        const valid = CHOICES[key] ? CHOICES[key].includes(value) : Number.isFinite(value);
-        return [key, valid ? value : fallback[key]];
+        let value = Array.isArray(options?.[key]) ? options[key][0] : options?.[key];
+        if (value === "") value = null;
+        return [key, isValid(key, value, fallback[key]) ? value : fallback[key]];
     }));
 }
 
@@ -45,6 +72,23 @@ function complete(options, fallback) {
  */
 export function getWorldConfig() {
     return complete(game.settings.get(MODULE_ID, "turnMarkerConfig"), DEFAULTS);
+}
+
+/**
+ * Get the options for the marker of the combatant whose turn is next.
+ */
+export function getNextTurnConfig() {
+    return complete(game.settings.get(MODULE_ID, "nextTurnConfig"), NEXT_TURN_DEFAULTS);
+}
+
+/**
+ * Get the options for each disposition which replace those of the world. Options which aren't used are null.
+ */
+export function getDispositionConfig() {
+    const config = game.settings.get(MODULE_ID, "dispositionConfig");
+    return Object.fromEntries(DISPOSITIONS.map((disposition) => [
+        disposition, complete(config?.[disposition], {src: null, tint: null, scale: null})
+    ]));
 }
 
 /**
@@ -59,5 +103,19 @@ export function getTokenConfig(token) {
  * Get the turn marker options a token uses.
  */
 export function getEffectiveConfig(token) {
-    return token.turnMarker.mode === CONST.TOKEN_TURN_MARKER_MODES.CUSTOM ? getTokenConfig(token) : getWorldConfig();
+    if (token.turnMarker.mode === CONST.TOKEN_TURN_MARKER_MODES.CUSTOM) return getTokenConfig(token);
+
+    const disposition = DISPOSITIONS.find((name) => CONST.TOKEN_DISPOSITIONS[name.toUpperCase()] === token.disposition);
+    const changes = Object.entries(getDispositionConfig()[disposition] ?? {}).filter(([, value]) => value !== null);
+    return {...getWorldConfig(), ...Object.fromEntries(changes)};
+}
+
+/**
+ * Get the options each user can set for themselves.
+ */
+export function getClientConfig() {
+    return {
+        animate: game.settings.get(MODULE_ID, "clientAnimation"),
+        opacity: game.settings.get(MODULE_ID, "clientOpacity")
+    };
 }

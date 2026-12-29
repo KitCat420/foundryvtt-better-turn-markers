@@ -3,6 +3,7 @@ import {
     animate as TokenTurnMarker_animate,
     draw as TokenTurnMarker_draw
 } from "./Canvas/Placeables/Tokens/TokenTurnMarker.mjs";
+import {updateNextTurnMarker} from "./Canvas/Placeables/Tokens/NextTurnMarker.mjs";
 import {
     _initializeApplicationOptions as CombatTrackerConfig_initializeApplicationOptions,
     _onChangeForm as CombatTrackerConfig_onChangeForm,
@@ -31,6 +32,8 @@ Hooks.once("init", () => {
 
     overrides.forEach(([target, wrapper, type]) => libWrapper.register(MODULE_ID, target, wrapper, type));
 });
+
+Hooks.once("canvasReady", () => canvas.app.ticker.add(updateNextTurnMarker));
 
 Hooks.on("renderApplicationV2", CombatTrackerConfig_onRender);
 Hooks.on("renderApplicationV2", TokenConfig_onRender);

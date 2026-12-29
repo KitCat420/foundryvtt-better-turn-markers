@@ -9,8 +9,9 @@
 [![Test coverage](https://img.shields.io/badge/dynamic/regex?label=Test%20Coverage&search=coverage-lines%3D%28%5Cd%2B%29&replace=%241%25&color=brightgreen&url=https%3A%2F%2Fraw.githubusercontent.com%2FKitCat420%2Ffoundryvtt-better-turn-markers%2Fmain%2Fpackage.json)](#development)
 [![License](https://img.shields.io/github/license/KitCat420/foundryvtt-better-turn-markers?label=License)](LICENSE)
 
-Better Turn Markers adds options for the turn marker of Foundry VTT: its opacity, size, position, elevation, spin
-direction and animation speed.
+Better Turn Markers adds options for the turn marker of Foundry VTT: its opacity, size, color, position, elevation and
+animation. Tokens can have different turn markers depending on their disposition, and a second marker can show who is
+next.
 
 ## Installation
 
@@ -23,6 +24,9 @@ The options for all tokens are in the Combat Tracker settings, below Foundry's o
 
 To change them for a single token, open its configuration and set its turn marker to Custom. The same works in the
 prototype token of an actor, for all tokens created from it later.
+
+Turn markers by disposition and the marker for the next turn are in the Combat Tracker settings as well. The options each
+user can set for themselves are in the module settings.
 
 ## Options
 
@@ -41,6 +45,11 @@ The size of the turn marker, from 0.05 to 5 (5-500%) of the token size.
 | 185% | 300% |
 | ---- | ----- |
 | ![185%](https://github.com/user-attachments/assets/e8166b07-7c2b-401e-a145-a42a16484776) | ![300%](https://github.com/user-attachments/assets/b0114f0b-4ff2-4a7a-8d7c-73452d44d5b2) |
+
+### Tint
+
+The color of the turn marker, regardless of the colors of its image. It replaces the disposition color Foundry can give
+to turn markers. Without a tint, the image keeps its own colors.
 
 ### Anchor
 
@@ -91,6 +100,32 @@ The speed of the animation, such as a spin or pulse, from 0.1 to 10 times the no
 | x0.5 | x1 | x5 | x10 |
 | ---- | -- | -- | --- |
 | ![x0.5](https://github.com/user-attachments/assets/6af1c1c0-5b5d-47bb-9c6d-6e5b7dc0a235) | ![x1](https://github.com/user-attachments/assets/1bead850-2bb1-4854-9ad1-7fad573c970c) | ![x5](https://github.com/user-attachments/assets/a3a869e5-4897-4733-933e-40c127e84b67) | ![x10](https://github.com/user-attachments/assets/8e4edc88-c88a-4a24-937b-8c50c2ffc2bc) |
+
+### Pulse strength
+
+How much the turn marker grows and shrinks, if its animation includes a pulse. Foundry's pulse goes from 90% to 110% of
+the size. A strength of 2 makes that 80% to 120%, and 0 stops the pulse.
+
+## Turn markers by disposition
+
+Friendly, neutral, hostile and secret tokens can each have their own image, tint and scale. Fields left empty use the
+options for all tokens. Tokens with a custom turn marker keep their own options.
+
+## Next turn marker
+
+A second marker on the token whose turn is next, so players know when to get ready. It is turned off at first, and has
+its own image, animation and options.
+
+- It skips defeated combatants if the combat tracker does so.
+- Players don't see it if the next combatant is hidden from them.
+- Tokens whose turn marker is disabled don't get it.
+
+## Options for each user
+
+These are in the module settings and only affect the user who changes them.
+
+- Animate turn markers: turn this off to stop turn markers from spinning and pulsing. Videos keep playing.
+- Turn marker opacity: makes all turn markers more transparent, down to 10% of their opacity.
 
 ## Credits
 

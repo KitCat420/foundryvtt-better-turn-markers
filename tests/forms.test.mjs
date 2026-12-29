@@ -1,14 +1,17 @@
 import assert from "node:assert/strict";
 import {beforeEach, test} from "node:test";
-import {MODULE_ID, callHook, createElement, createToken, reset, setWorldConfig, state} from "./support/foundry.mjs";
+import {MODULE_ID, callHook, createElement, createToken, reset, setSetting, setWorldConfig, state} from "./support/foundry.mjs";
 
 await import("../modules/betterTurnMarkers.mjs");
 
 const KEYS = [
-    "opacity", "scale", "zIndex", "position", "offsetX", "offsetY", "rotationDirection", "animationSpeed"
+    "opacity", "scale", "tint", "zIndex", "position", "offsetX", "offsetY", "rotationDirection", "animationSpeed",
+    "pulseStrength"
 ];
 const TRACKER = "foundry.applications.apps.CombatTrackerConfig.prototype.";
 const WORLD_PREFIX = `${MODULE_ID}.turnMarkerConfig`;
+const NEXT_PREFIX = `${MODULE_ID}.nextTurnConfig`;
+const DISPOSITION_PREFIX = `${MODULE_ID}.dispositionConfig`;
 const TOKEN_PREFIX = `flags.${MODULE_ID}.turnMarkerData`;
 
 beforeEach(async () => {
@@ -55,6 +58,8 @@ test("the fields are only added once", async () => {
     await Promise.all([render(tracker), render(tracker)]);
     await render(tracker);
     assert.equal(fields(tracker, WORLD_PREFIX).length, KEYS.length);
+    assert.equal(fields(tracker, NEXT_PREFIX).length, KEYS.length + 3);
+    assert.equal(fields(tracker, DISPOSITION_PREFIX).length, 12);
 
     const token = createTokenForm(2);
     await Promise.all([render(token, createToken()), render(token, createToken())]);
@@ -76,16 +81,16 @@ test("other forms are left alone", async () => {
 test("turning turn markers off disables all options of the world", async () => {
     const form = createTrackerForm(false);
     await render(form);
-    assert.ok(fields(form, WORLD_PREFIX).every(isDisabled));
+    assert.ok(fields(form, MODULE_ID).every(isDisabled));
 
     const onChangeForm = wrapper(`${TRACKER}_onChangeForm`);
     const name = "core.combatTrackerConfig.turnMarker.enabled";
     onChangeForm.call({form}, {}, {target: {name, checked: true}});
-    assert.ok(fields(form, WORLD_PREFIX).every((element) => element.disabled === false));
+    assert.ok(fields(form, MODULE_ID).every((element) => element.disabled === false));
     onChangeForm.call({form}, {}, {target: {name, checked: false}});
-    assert.ok(fields(form, WORLD_PREFIX).every((element) => element.disabled === true));
+    assert.ok(fields(form, MODULE_ID).every((element) => element.disabled === true));
     onChangeForm.call({form}, {}, {target: {name: "other", checked: true}});
-    assert.ok(fields(form, WORLD_PREFIX).every((element) => element.disabled === true));
+    assert.ok(fields(form, MODULE_ID).every((element) => element.disabled === true));
 });
 
 test("changes before the fields are added cause no error", () => {
@@ -110,6 +115,28 @@ async function submitTracker(object) {
 test("submitting the combat tracker settings saves the options of the world", async () => {
     await submitTracker({[`${WORLD_PREFIX}.scale`]: 2, [`${WORLD_PREFIX}.zIndex`]: "above"});
     assert.deepEqual(state.settings[WORLD_PREFIX], {scale: 2, zIndex: "above"});
+});
+
+test("the combat tracker settings show the options for dispositions and the next turn", async () => {
+    setSetting("dispositionConfig", {hostile: {src: "hostile.webp", tint: "#ff0000", scale: 2}});
+    setSetting("nextTurnConfig", {enabled: true, src: "next.webp", animation: "pulse", opacity: 0.3});
+    const form = createTrackerForm();
+    await render(form);
+    const value = (prefix, key) => field(form, prefix, key).getAttribute("value");
+    assert.deepEqual(["src", "tint", "scale"].map((key) => value(DISPOSITION_PREFIX, `hostile.${key}`)),
+        ["hostile.webp", "#ff0000", "2"]);
+    assert.deepEqual(["src", "tint", "scale"].map((key) => value(DISPOSITION_PREFIX, `friendly.${key}`)), ["", "", ""]);
+    assert.ok(field(form, NEXT_PREFIX, "enabled").hasAttribute("checked"));
+    assert.equal(value(NEXT_PREFIX, "src"), "next.webp");
+    assert.equal(value(NEXT_PREFIX, "opacity"), "0.3");
+    assert.equal(selected(form, NEXT_PREFIX, "animation"), "pulse");
+});
+
+test("submitting the combat tracker settings saves dispositions and the next turn", async () => {
+    await submitTracker({[`${NEXT_PREFIX}.enabled`]: true, [`${DISPOSITION_PREFIX}.secret.scale`]: 2});
+    assert.deepEqual(state.settings[NEXT_PREFIX], {enabled: true});
+    assert.deepEqual(state.settings[DISPOSITION_PREFIX], {secret: {scale: 2}});
+    assert.deepEqual(state.settings[WORLD_PREFIX], {});
 });
 
 test("the options of the world are kept if they aren't submitted", async () => {
