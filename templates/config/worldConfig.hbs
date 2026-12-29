@@ -1,0 +1,21 @@
+<fieldset>
+    <legend>{{localize "BetterTurnMarkers.dispositions.label"}}</legend>
+    <p class="hint">{{localize "BetterTurnMarkers.dispositions.desc"}}</p>
+    {{#each dispositions}}
+    <div class="form-group stacked">
+        <label for="{{@root.id}}-{{key}}-src">{{localize label}}</label>
+        <div class="form-fields">
+            <file-picker id="{{@root.id}}-{{key}}-src" name="{{@root.prefix}}.{{key}}.src"
+                         type="imagevideo" value="{{config.src}}" {{disabled @root.disabled}}></file-picker>
+        </div>
+        <div class="form-fields">
+            <label for="{{@root.id}}-{{key}}-tint">{{localize "BetterTurnMarkers.tint.label"}}</label>
+            <color-picker id="{{@root.id}}-{{key}}-tint" name="{{@root.prefix}}.{{key}}.tint"
+                          value="{{config.tint}}" {{disabled @root.disabled}}></color-picker>
+            <label for="{{@root.id}}-{{key}}-scale">{{localize "BetterTurnMarkers.scale.label"}}</label>
+            <input type="number" id="{{@root.id}}-{{key}}-scale" name="{{@root.prefix}}.{{key}}.scale"
+                   min="0.05" max="5" step="0.05" value="{{config.scale}}" {{disabled @root.disabled}}>
+        </div>
+    </div>
+    {{/each}}
+</fieldset>

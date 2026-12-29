@@ -1,5 +1,5 @@
 import {MODULE_ID} from "../_id.mjs";
-import {CHOICES, DEFAULTS} from "./config.mjs";
+import {CHOICES, DEFAULTS, DISPOSITIONS} from "./config.mjs";
 
 function updateTurnMarkers() {
     if (!game.combat) return;
@@ -13,6 +13,7 @@ export function registerSettings() {
     const optional = {required: false, nullable: true, initial: null};
     const scale = {min: 0.05, max: 5, step: 0.05};
     const color = () => new fields.ColorField(optional);
+    const file = () => new fields.FilePathField({...optional, categories: ["IMAGE", "VIDEO"]});
 
     const createFields = (defaults) => {
         const choice = (key) => new fields.StringField({choices: CHOICES[key], initial: defaults[key]});
@@ -39,4 +40,8 @@ export function registerSettings() {
         onChange: updateTurnMarkers
     });
     registerWorldSetting("turnMarkerConfig", createFields(DEFAULTS));
+    registerWorldSetting("dispositionConfig", Object.fromEntries(DISPOSITIONS.map((disposition) => [
+        disposition,
+        new fields.SchemaField({src: file(), tint: color(), scale: new fields.NumberField({...optional, ...scale})})
+    ])));
 }

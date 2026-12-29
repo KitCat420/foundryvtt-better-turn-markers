@@ -18,6 +18,16 @@ const ANCHORS = {
 const tints = new WeakMap();
 
 /**
+ * Load the image or video of a turn marker and start the video.
+ */
+export async function loadMarkerTexture(src) {
+    const texture = await foundry.canvas.loadTexture(src, {fallback: CONFIG.Combat.fallbackTurnMarker});
+    const video = game.video.getVideoSource(texture);
+    if (video) game.video.play(video, {volume: 0});
+    return texture;
+}
+
+/**
  * Apply the options which don't depend on the image.
  */
 export function applyAppearance(marker, config) {

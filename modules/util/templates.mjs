@@ -2,7 +2,8 @@ import {MODULE_ID} from "../_id.mjs";
 import {CHOICES} from "./config.mjs";
 
 const TEMPLATES = {
-    options: `modules/${MODULE_ID}/templates/config/turnMarkerConfig.hbs`
+    options: `modules/${MODULE_ID}/templates/config/turnMarkerConfig.hbs`,
+    world: `modules/${MODULE_ID}/templates/config/worldConfig.hbs`
 };
 
 export function loadTemplates() {
@@ -32,6 +33,21 @@ export async function extendTurnMarkerSettings(appId, element, config, prefix, d
 
     // Foundry can render parts of a form again, in which case the fields are still there
     if (!getFields(element, prefix).length) element.insertAdjacentHTML("beforeend", content);
+}
+
+/**
+ * Add the fields for options which only exist for the whole world after the ones for all turn markers.
+ */
+export async function extendWorldSettings(appId, element, dispositions, prefix, disabled) {
+    const content = await render(TEMPLATES.world, {
+        id: appId,
+        prefix,
+        dispositions: Object.entries(dispositions).map(([key, config]) => ({
+            key, config, label: `TOKEN.DISPOSITION.${key.toUpperCase()}`
+        })),
+        disabled
+    });
+    if (!getFields(element.parentElement, prefix).length) element.insertAdjacentHTML("afterend", content);
 }
 
 /**

@@ -57,6 +57,10 @@
       "appearance": "Appearance",
       "position": "Position",
       "animation": "Animation"
+    },
+    "dispositions": {
+      "label": "Turn markers by disposition",
+      "desc": "Replace the image, tint or scale for tokens of a disposition. Leave empty what should be the same for all. Tokens with a custom turn marker keep their own options."
     }
   }
 }

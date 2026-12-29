@@ -29,11 +29,14 @@ export const CHOICES = {
     rotationDirection: ["left", "right"]
 };
 
+export const DISPOSITIONS = ["friendly", "neutral", "hostile", "secret"];
+
 /**
  * Options which can be left empty.
  */
 const OPTIONAL = {
-    tint: (value) => /^#[0-9a-f]{6}$/i.test(value)
+    tint: (value) => /^#[0-9a-f]{6}$/i.test(value),
+    src: (value) => typeof value === "string"
 };
 
 function isValid(key, value) {
@@ -63,6 +66,16 @@ export function getWorldConfig() {
 }
 
 /**
+ * Get the options for each disposition which replace those of the world. Options which aren't used are null.
+ */
+export function getDispositionConfig() {
+    const config = game.settings.get(MODULE_ID, "dispositionConfig");
+    return Object.fromEntries(DISPOSITIONS.map((disposition) => [
+        disposition, complete(config?.[disposition], {src: null, tint: null, scale: null})
+    ]));
+}
+
+/**
  * Get the turn marker options stored for a token, regardless of whether it uses them. Options it doesn't have are those
  * of the world.
  */
@@ -74,5 +87,9 @@ export function getTokenConfig(token) {
  * Get the turn marker options a token uses.
  */
 export function getEffectiveConfig(token) {
-    return token.turnMarker.mode === CONST.TOKEN_TURN_MARKER_MODES.CUSTOM ? getTokenConfig(token) : getWorldConfig();
+    if (token.turnMarker.mode === CONST.TOKEN_TURN_MARKER_MODES.CUSTOM) return getTokenConfig(token);
+
+    const disposition = DISPOSITIONS.find((name) => CONST.TOKEN_DISPOSITIONS[name.toUpperCase()] === token.disposition);
+    const changes = Object.entries(getDispositionConfig()[disposition] ?? {}).filter(([, value]) => value !== null);
+    return {...getWorldConfig(), ...Object.fromEntries(changes)};
 }
