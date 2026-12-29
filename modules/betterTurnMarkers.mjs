@@ -10,7 +10,6 @@ import {
 } from "./Applications/Apps/CombatTrackerConfig.mjs";
 import {registerSettings} from "./util/settings.mjs";
 import {loadTemplates} from "./util/templates.mjs";
-import {patchTurnMarkerConfig} from "./util/config.mjs";
 import {
     _processSubmitData as TokenConfig_processSubmitData,
     onRender as TokenConfig_onRender,
@@ -41,8 +40,6 @@ Hooks.once("init", () => {
         libWrapper.register(MODULE_ID, override[0], override[1], override[2] || libWrapper.WRAPPER);
     });
 })
-
-Hooks.once("ready", () => patchTurnMarkerConfig);
 
 Hooks.on("renderApplicationV2", CombatTrackerConfig_onRender);
 Hooks.on("renderApplicationV2", TokenConfig_onRender);
