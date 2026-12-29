@@ -1,26 +1,25 @@
 import {MODULE_ID} from "../../_id.mjs";
-import {extendTurnMarkerSettings} from "../../util/templates.mjs";
+import {getWorldConfig} from "../../util/config.mjs";
+import {extendTurnMarkerSettings, toggleTurnMarkerSettings} from "../../util/templates.mjs";
+
+const ENABLED_FIELD = "core.combatTrackerConfig.turnMarker.enabled";
+const PREFIX = `${MODULE_ID}.turnMarkerConfig`;
 
 export function _onChangeForm(formConfig, event) {
-    switch (event.target.name) {
-        case "core.combatTrackerConfig.turnMarker.enabled": {
-            const elements = this.form.elements;
-            for (const fieldName of ["opacity", "scale", "zIndex", "position", "rotationDirection"]) {
-                elements[`${MODULE_ID}.turnMarkerConfig.${fieldName}`].disabled = !event.target.checked;
-            }
-        }
-    }
+    if (event.target.name === ENABLED_FIELD) toggleTurnMarkerSettings(this.form, PREFIX, !event.target.checked);
 }
 
 export function _initializeApplicationOptions(wrapper, options) {
     const result = wrapper(options);
 
     const origSubmitFunc = result.form.handler;
-    result.form.handler = async (_event, _form, submitData) => {
-        await origSubmitFunc(_event, _form, submitData);
-        if (game.user.can("SETTINGS_MODIFY")) {
-            const settings = foundry.utils.expandObject(submitData.object);
-            await game.settings.set(MODULE_ID, "turnMarkerConfig", settings[MODULE_ID]?.turnMarkerConfig || {});
+    result.form.handler = async function (event, form, submitData) {
+        await origSubmitFunc.call(this, event, form, submitData);
+
+        // Disabled fields aren't submitted, so the options stay as they are while turn markers are turned off
+        const settings = foundry.utils.expandObject(submitData.object)[MODULE_ID]?.turnMarkerConfig;
+        if (settings && game.user.can("SETTINGS_MODIFY")) {
+            await game.settings.set(MODULE_ID, "turnMarkerConfig", settings);
         }
     };
 
@@ -28,21 +27,13 @@ export function _initializeApplicationOptions(wrapper, options) {
 }
 
 export async function onRender(application, element) {
-    if (element.id !== 'combat-tracker-config') return;
-    const turnMarkerConfig = element.querySelector('[name="core.combatTrackerConfig.turnMarker.enabled"]').closest("fieldset");
-    const config = game.settings.get(MODULE_ID, "turnMarkerConfig");
-    const worldConfig = game.settings.get("core", "combatTrackerConfig").turnMarker;
+    if (element.id !== "combat-tracker-config") return;
 
-    const effectiveConfig = {
-        position: config.position || "center",
-        rotationDirection: config.rotationDirection || "left",
-        zIndex: config.zIndex || "below",
-        scale: config.scale || 1.5,
-        opacity: config.opacity || 1,
-        animationSpeed: config.animationSpeed || 1,
-        offsetX: config.offsetX || 0,
-        offsetY: config.offsetY || 0,
-    }
+    // Users who can't modify settings don't get to see the turn marker settings
+    const enabled = element.querySelector(`[name="${ENABLED_FIELD}"]`);
+    if (!enabled) return;
 
-    await extendTurnMarkerSettings(application.id, turnMarkerConfig, effectiveConfig, `${MODULE_ID}.turnMarkerConfig`, !worldConfig.enabled);
+    await extendTurnMarkerSettings(
+        application.id, enabled.closest("fieldset"), getWorldConfig(), PREFIX, !enabled.checked
+    );
 }

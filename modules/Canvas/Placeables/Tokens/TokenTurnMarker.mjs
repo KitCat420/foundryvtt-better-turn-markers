@@ -1,96 +1,61 @@
-import {getWorldConfig} from "../../../util/config.mjs";
-import {MODULE_ID} from "../../../_id.mjs";
+import {getEffectiveConfig} from "../../../util/config.mjs";
 
-function getConfig(obj) {
-    const defaultSettings = {...CONFIG.Combat.settings.turnMarker, ...getWorldConfig()};
-    const tokenSettings = obj.token.document.turnMarker;
-    const additionalTokenSettings = obj.token.document.getFlag(MODULE_ID, "turnMarkerData") || {};
+// "Infinity" for front, "-Infinity" for behind
+const Z_INDEX = {above: Infinity, below: -Infinity};
 
-    let config;
-    switch (obj.token.document.turnMarker.mode) {
-        case CONST.TOKEN_TURN_MARKER_MODES.DEFAULT:
-            config = {...defaultSettings};
-            break;
-        case CONST.TOKEN_TURN_MARKER_MODES.CUSTOM:
-            config = {
-                ...defaultSettings,
-                ...tokenSettings,
-                ...additionalTokenSettings
-            };
-            break;
-    }
-    return config;
+// Position on the token, from 0 (left or top) to 2 (right or bottom)
+const ANCHORS = {
+    top_left: [0, 0],
+    top_center: [1, 0],
+    top_right: [2, 0],
+    center_left: [0, 1],
+    center: [1, 1],
+    center_right: [2, 1],
+    bottom_left: [0, 2],
+    bottom_center: [1, 2],
+    bottom_right: [2, 2]
+};
+
+function applyAppearance(turnMarker, config) {
+    turnMarker.alpha = config.opacity;
+    turnMarker.zIndex = Z_INDEX[config.zIndex];
 }
 
 export function draw(wrapped, ...args) {
-    let result = wrapped(...args);
-
-    const config = getConfig(this);
-    if (!config) return;
-
-    // OPACITY
-    this.alpha = config.opacity || 1;
-
-    // Z-INDEX: "Infinity" for front, "-Infinity" for behind
-    this.zIndex = {
-        above: Infinity,
-        below: -Infinity,
-    }[config.zIndex || "below"];
-
+    const result = wrapped(...args);
+    applyAppearance(this, getEffectiveConfig(this.token.document));
     return result;
 }
 
-export function animate(wrapper, ...args) {
-    const result = wrapper(...args);
-    if (!this.token || !this.visible || !this.mesh) return result;
+export function animate(wrapped, ...args) {
+    const result = wrapped(...args);
 
-    const config = getConfig(this);
-    if (!config) return;
+    // The mesh is destroyed and created again when the turn marker is redrawn
+    if (!this.visible || !this.mesh || this.mesh.destroyed) return result;
 
-    const {x, y, center, externalRadius: r} = this.token;
-    const a = this.animation;
-    const t = canvas.app.ticker.lastTime;
-    const gridSize = game.canvas.grid.size || 100;
-
-    // OPACITY
-    this.alpha = config.opacity || 1;
-
-    // Z-INDEX: "Infinity" for front, "-Infinity" for behind
-    this.zIndex = {
-        above: Infinity,
-        below: -Infinity,
-    }[config.zIndex || "below"];
+    const config = getEffectiveConfig(this.token.document);
+    applyAppearance(this, config);
 
     // ANCHOR POSITION
-    const [xPos, yPos] = {
-        top_center: [center.x - x, 0],
-        top_left: [0, 0],
-        top_right: [(center.x - x) * 2, 0],
-        center: [center.x - x, center.y - y],
-        center_left: [0, center.y - y],
-        center_right: [(center.x - x) * 2, center.y - y],
-        bottom_center: [center.x - x, (center.y - y) * 2],
-        bottom_left: [0, (center.y - y) * 2],
-        bottom_right: [(center.x - x) * 2, (center.y - y) * 2],
-    }[config.position || "center"];
-    this.position.set(xPos + gridSize * (config.offsetX || 0), yPos + gridSize * (config.offsetY || 0));
+    const {x, y, center, externalRadius} = this.token;
+    const [anchorX, anchorY] = ANCHORS[config.position];
+    const gridSize = canvas.grid.size;
+    this.position.set(
+        (center.x - x) * anchorX + gridSize * config.offsetX,
+        (center.y - y) * anchorY + gridSize * config.offsetY
+    );
 
-    // SIZE; Whole number = 50%, so r * 3 = 150% scale
-    try {
-        // Avoid error during redraw. This is stupid, but haven't found a better way yet.
-        this.mesh.width = this.mesh.height = r * ((config?.scale || 1.5) / 0.5);
-    } catch {
-    }
+    // SIZE; the radius is half the size of the token
+    this.mesh.width = this.mesh.height = externalRadius * 2 * config.scale;
 
     // SPIN DIRECTION
-    this.rotation = (t * 2 * Math.PI * a.spin * (config.animationSpeed || 1) / 60000) % (2 * Math.PI) * {
-        left: 1,
-        right: -1
-    }[config.rotationDirection || "left"];
+    const {spin, pulse} = this.animation;
+    const turns = canvas.app.ticker.lastTime * config.animationSpeed / 60000;
+    const direction = config.rotationDirection === "left" ? 1 : -1;
+    this.rotation = (turns * 2 * Math.PI * spin) % (2 * Math.PI) * direction;
 
     // PULSE
-    this.scale.set(a.pulse.min + ((a.pulse.max - a.pulse.min)
-        * (0.5 + (0.5 * Math.sin(t * 2 * Math.PI * a.pulse.speed * (config.animationSpeed || 1) / 60000)))));
+    this.scale.set(pulse.min + (pulse.max - pulse.min) * (0.5 + 0.5 * Math.sin(turns * 2 * Math.PI * pulse.speed)));
 
     return result;
 }

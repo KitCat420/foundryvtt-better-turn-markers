@@ -11,35 +11,26 @@ import {
 import {registerSettings} from "./util/settings.mjs";
 import {loadTemplates} from "./util/templates.mjs";
 import {
-    _processSubmitData as TokenConfig_processSubmitData,
-    onRender as TokenConfig_onRender,
     _onChangeForm as TokenConfig_onChangeForm,
-    _previewChanges as TokenConfig_previewChanges
+    onRender as TokenConfig_onRender
 } from "./Applications/Sheets/TokenConfig.mjs";
-import {
-    _initializeApplicationOptions as PrototypeTokenConfig_initializeApplicationOptions
-} from "./Applications/Sheets/PrototypeTokenConfig.mjs";
 
 Hooks.once("init", () => {
     registerSettings();
     loadTemplates();
 
+    const {WRAPPER, LISTENER} = libWrapper;
     const overrides = [
-        ["foundry.applications.apps.CombatTrackerConfig.prototype._initializeApplicationOptions", CombatTrackerConfig_initializeApplicationOptions],
-        ["foundry.applications.apps.CombatTrackerConfig.prototype._onChangeForm", CombatTrackerConfig_onChangeForm, libWrapper.LISTENER],
-        ["foundry.applications.sheets.PrototypeTokenConfig.prototype._initializeApplicationOptions", PrototypeTokenConfig_initializeApplicationOptions],
-        ["foundry.applications.sheets.PrototypeTokenConfig.prototype._onChangeForm", TokenConfig_onChangeForm, libWrapper.LISTENER],
-        ["foundry.applications.sheets.TokenConfig.prototype._onChangeForm", TokenConfig_onChangeForm, libWrapper.LISTENER],
-        ["foundry.applications.sheets.TokenConfig.prototype._processSubmitData", TokenConfig_processSubmitData],
-        ["foundry.applications.sheets.TokenConfig.prototype._previewChanges", TokenConfig_previewChanges],
-        ["foundry.canvas.placeables.tokens.TokenTurnMarker.prototype.animate", TokenTurnMarker_animate],
-        ["foundry.canvas.placeables.tokens.TokenTurnMarker.prototype.draw", TokenTurnMarker_draw],
+        ["foundry.applications.apps.CombatTrackerConfig.prototype._initializeApplicationOptions", CombatTrackerConfig_initializeApplicationOptions, WRAPPER],
+        ["foundry.applications.apps.CombatTrackerConfig.prototype._onChangeForm", CombatTrackerConfig_onChangeForm, LISTENER],
+        ["foundry.applications.sheets.PrototypeTokenConfig.prototype._onChangeForm", TokenConfig_onChangeForm, LISTENER],
+        ["foundry.applications.sheets.TokenConfig.prototype._onChangeForm", TokenConfig_onChangeForm, LISTENER],
+        ["foundry.canvas.placeables.tokens.TokenTurnMarker.prototype.animate", TokenTurnMarker_animate, WRAPPER],
+        ["foundry.canvas.placeables.tokens.TokenTurnMarker.prototype.draw", TokenTurnMarker_draw, WRAPPER]
     ];
 
-    overrides.forEach((override) => {
-        libWrapper.register(MODULE_ID, override[0], override[1], override[2] || libWrapper.WRAPPER);
-    });
-})
+    overrides.forEach(([target, wrapper, type]) => libWrapper.register(MODULE_ID, target, wrapper, type));
+});
 
 Hooks.on("renderApplicationV2", CombatTrackerConfig_onRender);
 Hooks.on("renderApplicationV2", TokenConfig_onRender);

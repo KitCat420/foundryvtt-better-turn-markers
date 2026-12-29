@@ -1,43 +1,39 @@
 import {MODULE_ID} from "../_id.mjs";
+import {CHOICES, DEFAULTS} from "./config.mjs";
 
 const CONFIG_TEMPLATE_NAME = `modules/${MODULE_ID}/templates/config/turnMarkerConfig.hbs`;
 
 export function loadTemplates() {
-    foundry.applications.handlebars.loadTemplates([CONFIG_TEMPLATE_NAME])
+    return foundry.applications.handlebars.loadTemplates([CONFIG_TEMPLATE_NAME]);
 }
 
-export async function extendTurnMarkerSettings(appId, element, config = {}, prefix = '', disabled = false) {
-    if (prefix && prefix[prefix.length - 1] !== '.') prefix += '.';
+/**
+ * Add the fields for our turn marker options to a form.
+ */
+export async function extendTurnMarkerSettings(appId, element, config, prefix, disabled = false) {
+    const choices = Object.fromEntries(Object.entries(CHOICES).map(([key, values]) => [
+        key,
+        Object.fromEntries(values.map((value) => [value, `BetterTurnMarkers.${key}.${value}`]))
+    ]));
     const content = await foundry.applications.handlebars.renderTemplate(CONFIG_TEMPLATE_NAME, {
         appId,
-        prefix,
+        prefix: `${prefix}.`,
         config,
         disabled,
-        choices: {
-            position: {
-                top_center: "BetterTurnMarkers.position.top_center",
-                top_left: "BetterTurnMarkers.position.top_left",
-                top_right: "BetterTurnMarkers.position.top_right",
-                center: "BetterTurnMarkers.position.center",
-                center_left: "BetterTurnMarkers.position.center_left",
-                center_right: "BetterTurnMarkers.position.center_right",
-                bottom_center: "BetterTurnMarkers.position.bottom_center",
-                bottom_left: "BetterTurnMarkers.position.bottom_left",
-                bottom_right: "BetterTurnMarkers.position.bottom_right",
-            },
-            zIndex: {
-                above: "BetterTurnMarkers.zIndex.above",
-                below: "BetterTurnMarkers.zIndex.below",
-            },
-            rotationDirection: {
-                left: "BetterTurnMarkers.rotationDirection.left",
-                right: "BetterTurnMarkers.rotationDirection.right",
-            }
-        }
+        choices
     });
 
-    const div = document.createElement("div");
-    div.innerHTML = content;
+    // Foundry can render parts of a form again, in which case the fields are still there
+    if (element.querySelector(`[name^="${prefix}."]`)) return;
+    element.insertAdjacentHTML("beforeend", content);
+}
 
-    div.childNodes.forEach((child) => element.appendChild(child));
+/**
+ * Enable or disable the fields for our turn marker options.
+ */
+export function toggleTurnMarkerSettings(form, prefix, disabled) {
+    for (const key of Object.keys(DEFAULTS)) {
+        const input = form.querySelector(`[name="${prefix}.${key}"]`);
+        if (input) input.disabled = disabled;
+    }
 }
