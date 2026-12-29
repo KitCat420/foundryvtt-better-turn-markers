@@ -3,12 +3,14 @@ import {MODULE_ID} from "../_id.mjs";
 export const DEFAULTS = {
     opacity: 1,
     scale: 1.5,
+    tint: null,
     zIndex: "below",
     position: "center",
     offsetX: 0,
     offsetY: 0,
     rotationDirection: "left",
-    animationSpeed: 1
+    animationSpeed: 1,
+    pulseStrength: 1
 };
 
 export const CHOICES = {
@@ -28,14 +30,27 @@ export const CHOICES = {
 };
 
 /**
+ * Options which can be left empty.
+ */
+const OPTIONAL = {
+    tint: (value) => /^#[0-9a-f]{6}$/i.test(value)
+};
+
+function isValid(key, value) {
+    if (key in CHOICES) return CHOICES[key].includes(value);
+    if (key in OPTIONAL) return value === null || OPTIONAL[key](value);
+    return Number.isFinite(value);
+}
+
+/**
  * Complete turn marker options, using the fallback for options which are missing or invalid.
  */
 function complete(options, fallback) {
-    return Object.fromEntries(Object.keys(DEFAULTS).map((key) => {
+    return Object.fromEntries(Object.keys(fallback).map((key) => {
         // Up to version 1.0.1, options could be saved as a list with the same option several times
-        const value = Array.isArray(options?.[key]) ? options[key][0] : options?.[key];
-        const valid = CHOICES[key] ? CHOICES[key].includes(value) : Number.isFinite(value);
-        return [key, valid ? value : fallback[key]];
+        let value = Array.isArray(options?.[key]) ? options[key][0] : options?.[key];
+        if (value === "") value = null;
+        return [key, isValid(key, value) ? value : fallback[key]];
     }));
 }
 

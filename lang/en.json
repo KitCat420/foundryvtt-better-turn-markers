@@ -44,6 +44,19 @@
     "offsetY": {
       "label": "Offset (Y-Axis)",
       "desc": "Offset the turn marker by this many grid spaces vertically."
+    },
+    "tint": {
+      "label": "Tint",
+      "desc": "Color the turn marker. Replaces the disposition color. Leave empty to keep the colors of the image."
+    },
+    "pulseStrength": {
+      "label": "Pulse strength",
+      "desc": "Define how much a pulsing turn marker grows and shrinks. 0 stops the pulse."
+    },
+    "groups": {
+      "appearance": "Appearance",
+      "position": "Position",
+      "animation": "Animation"
     }
   }
 }
